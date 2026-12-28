@@ -2,7 +2,6 @@ package common
 
 import (
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 
@@ -13,7 +12,7 @@ import (
 
 func ShouldIgnoreFile(repoPath string, filePath string) (bool, error) {
 	if !filepath.IsAbs(filePath) {
-		filePath = path.Join(repoPath, filePath)
+		filePath = filepath.Join(repoPath, filePath)
 	}
 
 	fileName := filepath.Base(filePath)
@@ -25,8 +24,11 @@ func ShouldIgnoreFile(repoPath string, filePath string) (bool, error) {
 		return true, nil
 	}
 
-	relativePath := filePath[len(repoPath)+1:]
-	if strings.HasPrefix(relativePath, ".git/") {
+	relativePath, err := filepath.Rel(repoPath, filePath)
+	if err != nil {
+		return false, tracerr.Wrap(err)
+	}
+	if strings.HasPrefix(filepath.ToSlash(relativePath), ".git/") {
 		return true, nil
 	}
 
