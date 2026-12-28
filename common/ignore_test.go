@@ -25,3 +25,13 @@ func Test_HiddenFilesIgnore(t *testing.T) {
 	assert.NilError(t, err)
 	assert.Equal(t, ignore, false)
 }
+
+func Test_ShouldIgnoreRepoRoot(t *testing.T) {
+	repoPath := PrepareFixture(t, "ignore").RepoPath
+
+	for _, path := range []string{repoPath, "."} {
+		ignore, err := ShouldIgnoreFile(repoPath, path)
+		assert.NilError(t, err)
+		assert.Equal(t, ignore, false)
+	}
+}
